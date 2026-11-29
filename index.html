@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My YouTube Hub</title>
+
+    <style>
+        :root {
+            --bg: #161616;
+            --panel: #1d1d1d;
+            --line: #3a3a3a;
+            --text: #ececec;
+            --muted: #a3a3a3;
+            --btn: #1f3a5f;
+            --btn-hover: #2b507f;
+            --focus: #7fb0ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Avenir Next", system-ui, -apple-system,
+                         "Segoe UI", sans-serif;
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            min-height: 100vh;
+        }
+
+        .department {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--panel);
+        }
+
+        .carousel {
+            position: relative;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--panel);
+        }
+
+        .track {
+            display: flex;
+            transition: transform .5s ease;
+        }
+
+        .slide {
+            flex: 0 0 100%;
+            min-height: 280px;
+            padding: 48px 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .slide h2 {
+            margin: 0;
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            line-height: 1.15;
+            max-width: 22ch;
+        }
+
+        .slide p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.1rem;
+            max-width: 62ch;
+        }
+
+        .nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: rgba(22, 22, 22, 0.8);
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .nav:hover {
+            background: var(--btn);
+        }
+
+        .prev {
+            left: 16px;
+        }
+
+        .next {
+            right: 16px;
+        }
+
+        .dots {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid var(--muted);
+            background: transparent;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .dot[aria-current="true"] {
+            background: var(--text);
+            border-color: var(--text);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 340px;
+            background: var(--panel);
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 1.7rem;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        .watch {
+            margin-top: auto;
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--btn);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .watch:hover {
+            background: var(--btn-hover);
+        }
+
+        footer {
+            margin-top: auto;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 1.1rem;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 16px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .slide {
+                padding: 32px 56px;
+            }
+
+            .card {
+                min-height: 260px;
+            }
+
+            .nav {
+                width: 40px;
+                height: 40px;
+            }
+
+            .prev {
+                left: 8px;
+            }
+
+            .next {
+                right: 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .track {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="page">
+
+        <header class="department">
+            DEPT: COMPUTER SCIENCE AND ENGINEERING
+        </header>
+
+        <section class="carousel"
+                 role="region"
+                 aria-roledescription="carousel"
+                 aria-label="Featured">
+
+            <div class="track" id="track"></div>
+
+            <button class="nav prev" id="prev"
+                    aria-label="Previous slide">
+                &#8249;
+            </button>
+
+            <button class="nav next" id="next"
+                    aria-label="Next slide">
+                &#8250;
+            </button>
+
+            <div class="dots" id="dots"></div>
+
+        </section>
+
+        <section class="cards" id="cards"
+                 aria-label="Videos">
+        </section>
+
+        <footer>
+            Copyright - <span id="owner"></span>
+        </footer>
+
+    </main>
+
+    <script>
+        const OWNER = "Gowda Shashank Dharanish";
+
+        const slides = [
+            {
+                title: "Your featured video",
+                text: "Replace this with a short line about what viewers will learn."
+            },
+            {
+                title: "Another highlight",
+                text: "Add up to as many slides as you like."
+            },
+            {
+                title: "Latest upload",
+                text: "Each slide is just a title and a line of text."
+            }
+        ];
+
+        const videos = [
+            {
+                title: "Video one",
+                text: "Short description of this video.",
+                url: "https://www.youtube.com/"
+            },
+            {
+                title: "Video two",
+                text: "Short description of this video.",
+                url: "https://www.youtube.com/"
+            },
+            {
+                title: "Video three",
+                text: "Short description of this video.",
+                url: "https://www.youtube.com/"
+            }
+        ];
+
+        document.getElementById("owner").textContent = OWNER;
+
+        const cards = document.getElementById("cards");
+
+        videos.forEach(v => {
+            const el = document.createElement("article");
+            el.className = "card";
+
+            const h = document.createElement("h3");
+            h.textContent = v.title;
+
+            const p = document.createElement("p");
+            p.textContent = v.text;
+
+            const a = document.createElement("a");
+            a.className = "watch";
+            a.href = v.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "Watch now";
+
+            el.append(h, p, a);
+            cards.append(el);
+        });
+
+        const track = document.getElementById("track");
+        const dots = document.getElementById("dots");
+
+        let index = 0;
+        let timer;
+
+        slides.forEach((s, i) => {
+            const slide = document.createElement("div");
+            slide.className = "slide";
+
+            const h = document.createElement("h2");
+            h.textContent = s.title;
+
+            const p = document.createElement("p");
+            p.textContent = s.text;
+
+            slide.append(h, p);
+            track.append(slide);
+
+            const dot = document.createElement("button");
+            dot.className = "dot";
+
+            dot.setAttribute(
+                "aria-label",
+                "Go to slide " + (i + 1)
+            );
+
+            dot.addEventListener("click", () => go(i));
+            dots.append(dot);
+        });
+
+        function go(i) {
+            index = (i + slides.length) % slides.length;
+
+            track.style.transform =
+                "translateX(" + (-100 * index) + "%)";
+
+            [...dots.children].forEach((d, n) => {
+                d.setAttribute(
+                    "aria-current",
+                    n === index ? "true" : "false"
+                );
+            });
+        }
+
+        function start() {
+            stop();
+            timer = setInterval(() => {
+                go(index + 1);
+            }, 5000);
+        }
+
+        function stop() {
+            clearInterval(timer);
+        }
+
+        document.getElementById("prev")
+            .addEventListener("click", () => {
+                go(index - 1);
+            });
+
+        document.getElementById("next")
+            .addEventListener("click", () => {
+                go(index + 1);
+            });
+
+        const carousel = document.querySelector(".carousel");
+
+        carousel.addEventListener("mouseenter", stop);
+        carousel.addEventListener("mouseleave", start);
+
+        go(0);
+
+        if (!window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches) {
+            start();
+        }
+    </script>
+
+</body>
+</html>
